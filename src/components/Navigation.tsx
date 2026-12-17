@@ -1,11 +1,28 @@
+// App navigation: the top Navbar (desktop links, theme toggle, user) and the
+// mobile BottomNav. Each shows a different set of links per role.
+import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "next-themes";
-import { GraduationCap, Sun, Moon, Monitor } from "lucide-react";
+import {
+  GraduationCap,
+  Sun,
+  Moon,
+  Monitor,
+  LayoutDashboard,
+  ClipboardList,
+  Calendar,
+  User,
+  Building2,
+  Users,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 
+const isStaff = (role?: string) =>
+  role === "hod" || role === "class_head" || role === "teacher";
+
+// Top bar links (desktop only).
 const getNavItems = (role?: string) => {
   if (role === "super_admin") {
     return [
@@ -14,7 +31,7 @@ const getNavItems = (role?: string) => {
       { label: "Users", to: "/users" },
     ];
   }
-  if (role === "hod" || role === "class_head" || role === "teacher") {
+  if (isStaff(role)) {
     return [
       { label: "Home", to: "/", end: true },
       { label: "Departments", to: "/departments" },
@@ -31,6 +48,39 @@ const getNavItems = (role?: string) => {
   return [{ label: "Home", to: "/", end: true }];
 };
 
+// Bottom bar links (mobile only).
+const getBottomNavItems = (role?: string) => {
+  if (role === "super_admin") {
+    return [
+      { label: "Home", icon: LayoutDashboard, to: "/" },
+      { label: "Departments", icon: Building2, to: "/departments" },
+      { label: "Users", icon: Users, to: "/users" },
+      { label: "Profile", icon: User, to: "/profile" },
+    ];
+  }
+  if (isStaff(role)) {
+    return [
+      { label: "Home", icon: LayoutDashboard, to: "/" },
+      { label: "Departments", icon: Building2, to: "/departments" },
+      { label: "Timetable", icon: Calendar, to: "/timetable" },
+      { label: "Profile", icon: User, to: "/profile" },
+    ];
+  }
+  if (role === "student") {
+    return [
+      { label: "Home", icon: LayoutDashboard, to: "/" },
+      { label: "Attendance", icon: ClipboardList, to: "/attendance" },
+      { label: "Timetable", icon: Calendar, to: "/timetable" },
+      { label: "Profile", icon: User, to: "/profile" },
+    ];
+  }
+  return [
+    { label: "Home", icon: LayoutDashboard, to: "/" },
+    { label: "Profile", icon: User, to: "/profile" },
+  ];
+};
+
+// Theme toggle cycles: system → light → dark → system.
 const nextTheme = (current: string | undefined) => {
   if (current === "system") return "light";
   if (current === "light") return "dark";
@@ -40,7 +90,7 @@ const nextTheme = (current: string | undefined) => {
 export function Navbar() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const navItems = getNavItems(user?.role);
@@ -119,6 +169,51 @@ export function Navbar() {
               />
             </div>
           </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+export function BottomNav() {
+  const { user } = useAuth();
+  const navItems = getBottomNavItems(user?.role);
+
+  return (
+    <nav className="fixed inset-x-0 bottom-3 z-50 flex justify-center px-3 md:hidden">
+      <div className="w-full max-w-md">
+        <div className="flex items-center justify-between rounded-2xl border border-border/40 bg-card/95 p-2 shadow-2xl backdrop-blur-md">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/"}
+              className={({ isActive }) =>
+                cn(
+                  "flex flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] font-semibold transition-all duration-200",
+                  isActive
+                    ? "bg-primary text-primary-foreground shadow-md"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <item.icon
+                    className={cn(
+                      "h-5 w-5 transition-all duration-200",
+                      isActive && "scale-110",
+                    )}
+                    strokeWidth={isActive ? 2.5 : 1.8}
+                  />
+
+                  <span className="leading-none tracking-wide">
+                    {item.label}
+                  </span>
+                </>
+              )}
+            </NavLink>
+          ))}
         </div>
       </div>
     </nav>

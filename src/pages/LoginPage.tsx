@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { MOCK_USERS } from '@/data/mockData';
+import { MOCK_USERS, type UserRole } from '@/data';
 import { GraduationCap, Mail, LogIn, AlertCircle, Lock, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { type UserRole } from '@/types/attendance';
 
 const DEMO_PASSWORD = 'college123';
 

@@ -5,13 +5,11 @@ import {
   ALL_TEACHERS,
   ALL_CLASSES,
   ALL_STUDENTS,
-} from "@/data/mockData";
-import {
   type Teacher,
   type ClassInfo,
   type StudentProfile,
   type TimetableSlot,
-} from "@/types/attendance";
+} from "@/data";
 import {
   Building2,
   Users,
@@ -33,7 +31,6 @@ import {
   Edit,
   Archive,
 } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -69,10 +66,9 @@ import {
   EditSlotDialog,
   AddExamDialog,
   EditExamDialog,
-} from "@/components/department-dialogs";
+} from "@/components/DepartmentDialogs";
 
 // Constants
-const ATTENDANCE_THRESHOLD = 75;
 const DEFAULT_ATTENDANCE = 100;
 
 // Helper function to safely get initials from a name
@@ -111,9 +107,6 @@ export default function DepartmentsPage() {
     return { type: "list" };
   });
   const [departments, setDepartments] = useState(DEPARTMENTS);
-  const [timetableTab, setTimetableTab] = useState<"weekly" | "calendar">(
-    "weekly",
-  );
   const [teachers, setTeachers] = useState(ALL_TEACHERS);
   const [classes, setClasses] = useState(ALL_CLASSES);
   const [students, setStudents] = useState(ALL_STUDENTS);

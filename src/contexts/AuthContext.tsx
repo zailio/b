@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useState, type ReactNode } from 'react';
-import { type User, type UserRole } from '@/types/attendance';
-import { MOCK_USERS } from '@/data/mockData';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { MOCK_USERS, type User, type UserRole } from '@/data';
 
 interface AuthContextType {
   user: User | null;

@@ -4,7 +4,7 @@ import {
   ALL_STUDENTS,
   ALL_TEACHERS,
   DEPARTMENTS,
-} from "@/data/mockData";
+} from "@/data";
 
 import {
   Users,

@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { ALL_CLASSES, ALL_STUDENTS, ALL_TEACHERS } from "@/data/mockData";
+import { ALL_CLASSES, ALL_STUDENTS, ALL_TEACHERS } from "@/data";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronRight,
-  Clock,
   Users,
   User,
   CheckCircle2,
@@ -16,27 +15,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
-
-// Helper logic to determine if a period is currently running
-const parseToMinutes = (str: string) => {
-  if (!str) return 0;
-  const [time] = str.split(" ");
-  let [h, m] = time.split(":").map(Number);
-  if (h >= 1 && h < 8) h += 12; // Simple PM conversion
-  return h * 60 + m;
-};
-
-const isCurrentSlot = (timeRange: string) => {
-  if (!timeRange) return false;
-  const [startStr, endStr] = timeRange.split(" - ");
-  const now = new Date();
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  return (
-    currentMinutes >= parseToMinutes(startStr) &&
-    currentMinutes <= parseToMinutes(endStr)
-  );
-};
+import { cn, isNowWithin } from "@/lib/utils";
 
 export default function ClassesPage() {
   const { user } = useAuth();
@@ -71,8 +50,8 @@ export default function ClassesPage() {
     return [...myClasses].sort((a, b) => {
       const liveA = getLivePeriodInfo(a.id);
       const liveB = getLivePeriodInfo(b.id);
-      const isLiveA = liveA && isCurrentSlot(liveA.time);
-      const isLiveB = liveB && isCurrentSlot(liveB.time);
+      const isLiveA = liveA && isNowWithin(liveA.time);
+      const isLiveB = liveB && isNowWithin(liveB.time);
       if (isLiveA && !isLiveB) return -1;
       if (!isLiveA && isLiveB) return 1;
       return 0;
@@ -99,7 +78,7 @@ export default function ClassesPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {sortedClasses.map((cls) => {
             const live = getLivePeriodInfo(cls.id);
-            const isLive = live && isCurrentSlot(live.time);
+            const isLive = live && isNowWithin(live.time);
             return (
               <div
                 key={cls.id}

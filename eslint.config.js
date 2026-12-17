@@ -51,16 +51,4 @@ export default tseslint.config(
     files: ["*.config.{js,ts}", "vite.config.ts"],
     extends: [tseslint.configs.disableTypeChecked],
   },
-  {
-    files: ["src/integrations/supabase/types.ts"],
-    rules: {
-      "@typescript-eslint/no-redundant-type-constituents": "off",
-    },
-  },
-  {
-    files: ["src/components/ui/command.tsx"],
-    rules: {
-      "@typescript-eslint/ban-ts-comment": "off",
-    },
-  },
 );

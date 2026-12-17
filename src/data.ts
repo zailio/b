@@ -1,4 +1,74 @@
-import { type User, type UserRole, type DepartmentStats, type TimetableSlot, type Teacher, type ClassInfo, type StudentProfile } from '@/types/attendance';
+// Data model types and the mock data the app runs on.
+
+export type UserRole =
+  | "super_admin"
+  | "hod"
+  | "class_head"
+  | "teacher"
+  | "student";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  department?: string;
+  class?: string;
+  avatar?: string;
+}
+
+export interface TimetableSlot {
+  period: number;
+  subject: string;
+  teacher: string;
+  room: string;
+  startTime?: string;
+  endTime?: string;
+}
+
+export interface DepartmentStats {
+  name: string;
+  totalStudents: number;
+  totalTeachers: number;
+  avgAttendance: number;
+}
+
+export interface Teacher {
+  id: string;
+  name: string;
+  email: string;
+  department: string;
+  subjects: string[];
+  isHod?: boolean;
+  isClassHead?: string; // class name if class head
+}
+
+export interface ClassInfo {
+  id: string;
+  name: string;
+  department: string;
+  classHead?: string; // teacher id
+  teacherIds: string[];
+  studentIds: string[];
+  isArchived?: boolean;
+  semester?: string;
+  semesterStart?: string;
+  semesterEnd?: string;
+}
+
+export interface StudentProfile {
+  id: string;
+  name: string;
+  rollNo: string;
+  email: string;
+  department: string;
+  class: string;
+  attendance: number;
+  phone?: string;
+  guardian?: string;
+}
+
+// ─── Mock data ───────────────────────────────────────────────────────────
 
 export const MOCK_USERS: Record<UserRole, User> = {
   super_admin: { id: '1', name: 'Dr. Rajesh Kumar', email: 'admin@college.edu', role: 'super_admin' },
@@ -83,78 +153,4 @@ export const ALL_STUDENTS: StudentProfile[] = [
   { id: 's34', name: 'Naveen K', rollNo: 'BSC101', email: 'naveen@college.edu', department: 'BSc CS', class: 'BSc CS S1', attendance: 86 },
   { id: 's35', name: 'Oviya R', rollNo: 'BSC102', email: 'oviya@college.edu', department: 'BSc CS', class: 'BSc CS S1', attendance: 90 },
   { id: 's36', name: 'Parvathy D', rollNo: 'BSC103', email: 'parvathy@college.edu', department: 'BSc CS', class: 'BSc CS S1', attendance: 78 },
-];
-
-export const STUDENTS_LIST = ALL_STUDENTS.filter(s => s.class === 'BCA S4').map(s => ({
-  id: s.id,
-  name: s.name,
-  rollNo: s.rollNo,
-  attendance: s.attendance,
-  class: s.class,
-}));
-
-export const TIMETABLE: Record<string, TimetableSlot[]> = {
-  Monday: [
-    { period: 1, subject: 'Data Structures', teacher: 'Ms. Priya Sharma', room: 'Lab 1' },
-    { period: 2, subject: 'DBMS', teacher: 'Mr. Suresh Nair', room: '201' },
-    { period: 3, subject: 'Web Tech', teacher: 'Ms. Divya R', room: 'Lab 2' },
-    { period: 4, subject: 'Mathematics', teacher: 'Dr. Anil K', room: '202' },
-    { period: 5, subject: 'English', teacher: 'Ms. Lekha M', room: '203' },
-    { period: 6, subject: 'Free', teacher: '-', room: '-' },
-  ],
-  Tuesday: [
-    { period: 1, subject: 'DBMS', teacher: 'Mr. Suresh Nair', room: '201' },
-    { period: 2, subject: 'Data Structures', teacher: 'Ms. Priya Sharma', room: 'Lab 1' },
-    { period: 3, subject: 'Mathematics', teacher: 'Dr. Anil K', room: '202' },
-    { period: 4, subject: 'Web Tech', teacher: 'Ms. Divya R', room: 'Lab 2' },
-    { period: 5, subject: 'Free', teacher: '-', room: '-' },
-    { period: 6, subject: 'English', teacher: 'Ms. Lekha M', room: '203' },
-  ],
-  Wednesday: [
-    { period: 1, subject: 'Web Tech', teacher: 'Ms. Divya R', room: 'Lab 2' },
-    { period: 2, subject: 'English', teacher: 'Ms. Lekha M', room: '203' },
-    { period: 3, subject: 'Data Structures', teacher: 'Ms. Priya Sharma', room: 'Lab 1' },
-    { period: 4, subject: 'DBMS', teacher: 'Mr. Suresh Nair', room: '201' },
-    { period: 5, subject: 'Mathematics', teacher: 'Dr. Anil K', room: '202' },
-    { period: 6, subject: 'Free', teacher: '-', room: '-' },
-  ],
-  Thursday: [
-    { period: 1, subject: 'Mathematics', teacher: 'Dr. Anil K', room: '202' },
-    { period: 2, subject: 'DBMS', teacher: 'Mr. Suresh Nair', room: '201' },
-    { period: 3, subject: 'Free', teacher: '-', room: '-' },
-    { period: 4, subject: 'Data Structures', teacher: 'Ms. Priya Sharma', room: 'Lab 1' },
-    { period: 5, subject: 'Web Tech', teacher: 'Ms. Divya R', room: 'Lab 2' },
-    { period: 6, subject: 'English', teacher: 'Ms. Lekha M', room: '203' },
-  ],
-  Friday: [
-    { period: 1, subject: 'English', teacher: 'Ms. Lekha M', room: '203' },
-    { period: 2, subject: 'Web Tech', teacher: 'Ms. Divya R', room: 'Lab 2' },
-    { period: 3, subject: 'DBMS', teacher: 'Mr. Suresh Nair', room: '201' },
-    { period: 4, subject: 'Mathematics', teacher: 'Dr. Anil K', room: '202' },
-    { period: 5, subject: 'Data Structures', teacher: 'Ms. Priya Sharma', room: 'Lab 1' },
-    { period: 6, subject: 'Free', teacher: '-', room: '-' },
-  ],
-  Saturday: [
-    { period: 1, subject: 'Data Structures', teacher: 'Ms. Priya Sharma', room: 'Lab 1' },
-    { period: 2, subject: 'Mathematics', teacher: 'Dr. Anil K', room: '202' },
-    { period: 3, subject: 'Free', teacher: '-', room: '-' },
-    { period: 4, subject: 'Free', teacher: '-', room: '-' },
-  ],
-};
-
-export const MONTHLY_ATTENDANCE = [
-  { month: 'Aug', present: 22, absent: 2, total: 24 },
-  { month: 'Sep', present: 19, absent: 3, total: 22 },
-  { month: 'Oct', present: 20, absent: 1, total: 21 },
-  { month: 'Nov', present: 18, absent: 4, total: 22 },
-  { month: 'Dec', present: 15, absent: 2, total: 17 },
-  { month: 'Jan', present: 21, absent: 2, total: 23 },
-];
-
-export const SUBJECT_ATTENDANCE = [
-  { subject: 'Data Structures', present: 38, total: 42, percentage: 90 },
-  { subject: 'DBMS', present: 35, total: 42, percentage: 83 },
-  { subject: 'Web Tech', present: 40, total: 42, percentage: 95 },
-  { subject: 'Mathematics', present: 32, total: 42, percentage: 76 },
-  { subject: 'English', present: 36, total: 42, percentage: 86 },
 ];

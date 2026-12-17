@@ -4,7 +4,6 @@ import { format, addDays, subDays } from "date-fns";
 import {
   ChevronLeft,
   ChevronRight,
-  Clock,
   Calendar as CalendarIcon,
   MapPin,
   User,
@@ -13,7 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { cn, isNowWithin } from "@/lib/utils";
 
 interface ScheduleSlot {
   period: number;
@@ -111,24 +110,7 @@ export default function TimetablePage() {
     ];
   };
 
-  const parseToMinutes = (str: string) => {
-    const [time] = str.split(" ");
-    let [h, m] = time.split(":").map(Number);
-    // Heuristic for PM: if hour is 1-7, assume it's afternoon (13-19)
-    if (h >= 1 && h < 8) h += 12;
-    return h * 60 + m;
-  };
-
-  const isCurrentSlot = (timeRange: string) => {
-    if (!isToday) return false;
-    const [startStr, endStr] = timeRange.split(" - ");
-    const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    return (
-      currentMinutes >= parseToMinutes(startStr) &&
-      currentMinutes <= parseToMinutes(endStr)
-    );
-  };
+  const isCurrentSlot = (timeRange: string) => isToday && isNowWithin(timeRange);
 
   const schedule = getDailySchedule();
   const currentActiveSlot = schedule.find((s) => isCurrentSlot(s.time));
